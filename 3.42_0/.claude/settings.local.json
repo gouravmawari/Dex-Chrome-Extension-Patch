@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find C:/Users/rsmaw/OneDrive/Desktop/DEX_EXTENSION/ -name *.config.* -o -name wxt* -o -name vite.config*)"
+    ]
+  }
+}

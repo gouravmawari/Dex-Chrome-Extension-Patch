@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dex Bridge</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0a0f;
+    color: #e8e8f0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    padding: 20px;
+    min-height: 100vh;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+  h1 { color: #6c63ff; margin-bottom: 20px; }
+  
+  .status-card {
+    background: #111118;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-left: 4px solid #6c63ff;
+  }
+  .status-card.success { border-left-color: #00e5a0; }
+  .status-card.error { border-left-color: #ff6b6b; }
+  
+  .status-label { font-size: 11px; color: #6b6b80; text-transform: uppercase; }
+  .status-value { font-size: 16px; margin-top: 5px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }
+  .dot.green { background: #00e5a0; }
+  .dot.red { background: #ff6b6b; }
+  
+  textarea {
+    width: 100%;
+    height: 80px;
+    background: #1a1a24;
+    border: 1px solid #2a2a3a;
+    border-radius: 8px;
+    color: #fff;
+    padding: 12px;
+    font-family: inherit;
+    font-size: 13px;
+    resize: vertical;
+    margin-bottom: 10px;
+  }
+  textarea:focus { outline: none; border-color: #6c63ff; }
+  
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  button.primary { background: #6c63ff; color: #fff; }
+  button.primary:hover { opacity: 0.85; }
+  button.secondary { background: #2a2a3a; color: #fff; }
+  button.danger { background: #ff6b6b; color: #fff; }
+  
+  .log-area {
+    background: #0a0a0f;
+    border: 1px solid #2a2a3a;
+    border-radius: 8px;
+    padding: 15px;
+    max-height: 300px;
+    overflow-y: auto;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+  .log-entry { padding: 4px 0; border-bottom: 1px solid #1a1a24; }
+  .log-entry.sent { color: #6c63ff; }
+  .log-entry.system { color: #00e5a0; }
+  .log-entry.error { color: #ff6b6b; }
+  .log-entry.response { color: #ffd93d; }
+  .log-time { color: #6b6b80; margin-right: 8px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🔗 Dex Bridge</h1>
+  
+  <div class="status-card" id="dexCard">
+    <div class="status-label">Dex Extension</div>
+    <div class="status-value">
+      <span class="dot red" id="dexDot"></span>
+      <span id="dexStatus">Checking...</span>
+    </div>
+  </div>
+  
+  <div class="status-card">
+    <div class="status-label">WebSocket</div>
+    <div class="status-value">
+      <span class="dot red" id="wsDot"></span>
+      <span id="wsStatus">Connecting...</span>
+    </div>
+  </div>
+  
+  <div class="status-label" style="margin: 15px 0 10px;">Send Prompt to Dex</div>
+  <textarea id="promptInput" placeholder="Type your prompt here, e.g., 'Open YouTube and search for cats'..."></textarea>
+  
+  <div class="btn-row">
+    <button class="primary" onclick="sendToDex()">🚀 Send to Dex</button>
+    <button class="secondary" onclick="openSidebar()">📌 Open Sidebar</button>
+    <button class="danger" onclick="stopAgent()">⏹️ Stop Agent</button>
+  </div>
+  
+  <div class="status-label" style="margin: 15px 0 10px;">Logs</div>
+  <div class="log-area" id="logArea">
+    <div class="log-entry system"><span class="log-time">SYSTEM</span>Bridge initialized</div>
+  </div>
+</div>
+
+<script>
+const DEX_ID = "ignaljemchdlmoimaliinmonecgbdnkk";
+const WS_URL = "ws://localhost:3001";
+
+let ws = null;
+let sentCount = 0;
+let errCount = 0;
+
+// ── Logging ───────────────────────────────────────────────
+function log(type, message, source = '') {
+  const area = document.getElementById('logArea');
+  const time = new Date().toLocaleTimeString();
+  const entry = document.createElement('div');
+  entry.className = 'log-entry ' + type;
+  entry.innerHTML = `<span class="log-time">[${time}]</span>${message}${source ? ' ← ' + source : ''}`;
+  area.insertBefore(entry, area.firstChild);
+  while (area.children.length > 100) area.removeChild(area.lastChild);
+}
+
+// ── Status Indicators ─────────────────────────────────────
+function setDexStatus(ok, text) {
+  const card = document.getElementById('dexCard');
+  const dot = document.getElementById('dexDot');
+  const status = document.getElementById('dexStatus');
+  
+  status.textContent = text;
+  dot.className = 'dot ' + (ok ? 'green' : 'red');
+  card.className = 'status-card ' + (ok ? 'success' : 'error');
+}
+
+function setWsStatus(ok) {
+  const dot = document.getElementById('wsDot');
+  const status = document.getElementById('wsStatus');
+  
+  status.textContent = ok ? 'Connected' : 'Disconnected';
+  dot.className = 'dot ' + (ok ? 'green' : 'red');
+}
+
+// ── WebSocket Connection ──────────────────────────────────
+function connectWS() {
+  if (ws && ws.readyState === WebSocket.OPEN) return;
+  
+  ws = new WebSocket(WS_URL);
+  
+  ws.onopen = () => {
+    console.log('WS connected');
+    setWsStatus(true);
+    log('system', 'WebSocket connected');
+  };
+  
+  ws.onclose = () => {
+    console.log('WS disconnected');
+    setWsStatus(false);
+    log('error', 'WebSocket disconnected, reconnecting...');
+    setTimeout(connectWS, 3000);
+  };
+  
+  ws.onmessage = (e) => {
+    try {
+      const msg = JSON.parse(e.data);
+      
+      // Prompt from Telegram/bot
+      if (msg.action === 'prompt') {
+        log('sent', `Remote prompt: "${msg.text.slice(0, 50)}..."`, 'telegram');
+        sendToDex(false, msg.text);
+      }
+      
+      // Response from interceptor (if installed)
+      if (msg.action === 'dex_response') {
+        log('response', `Dex response: "${msg.text.slice(0, 80)}..."`, 'interceptor');
+      }
+    } catch (e) {
+      console.error('WS message error:', e);
+    }
+  };
+}
+setTimeout(connectWS, 500);
+
+// ── Dex Functions ─────────────────────────────────────────
+function checkDex() {
+  if (typeof chrome === 'undefined' || !chrome.runtime) {
+    setDexStatus(false, 'No Chrome API');
+    return;
+  }
+  
+  chrome.runtime.sendMessage(
+    DEX_ID,
+    { type: "get-shortcut", command: "toggle-sidepanel" },
+    function(response) {
+      const err = chrome.runtime.lastError;
+      if (err) {
+        setDexStatus(false, err.message);
+        log('error', 'Dex not connected: ' + err.message);
+      } else {
+        setDexStatus(true, 'Connected');
+        log('system', 'Dex connected');
+      }
+    }
+  );
+}
+
+function openSidebar() {
+  log('system', 'Opening sidebar...');
+  chrome.runtime.sendMessage(DEX_ID, { type: "dashboard-toggle-sidepanel" });
+}
+
+function stopAgent() {
+  log('system', 'Stopping agent...');
+  chrome.runtime.sendMessage(DEX_ID, { type: "STOP_AGENT" });
+}
+
+function sendToDex(autoSubmit = true, customText = null) {
+  const input = document.getElementById('promptInput');
+  const text = customText || input.value.trim();
+  
+  if (!text) {
+    log('error', 'No text to send');
+    return;
+  }
+  
+  log('sent', `"${text.slice(0, 40)}..."`, 'you');
+  
+  // Step 1: Open sidebar
+  chrome.runtime.sendMessage(DEX_ID, { type: "dashboard-toggle-sidepanel" });
+  
+  // Step 2: Send prompt with submit: true
+  setTimeout(() => {
+    chrome.runtime.sendMessage(
+      DEX_ID,
+      {
+        type: "set-chat-input",
+        payload: { text: text, submit: autoSubmit }
+      },
+      function(response) {
+        const err = chrome.runtime.lastError;
+        if (err) {
+          log('error', 'Dex error: ' + err.message);
+          errCount++;
+        } else {
+          sentCount++;
+          log('system', autoSubmit ? 'Sent and submitted' : 'Typed into input');
+        }
+        setDexStatus(true, 'Active');
+      }
+    );
+  }, 1500);
+}
+
+// ── Manual Send ───────────────────────────────────────────
+function sendPromptManual() {
+  const input = document.getElementById('promptInput');
+  const text = input.value.trim();
+  if (!text) return;
+  
+  log('sent', `"${text}"`, 'manual');
+  sendToDex(true, text);
+  input.value = '';
+}
+
+// ── Init ──────────────────────────────────────────────────
+checkDex();
+setInterval(checkDex, 10000);
+log('system', 'Bridge loaded');
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<svg width="96" height="119" viewBox="0 0 96 119" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_i_1916_15856)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M66.6982 1.94405L66.5278 34.3484C66.5232 35.2212 66.1481 36.049 65.4998 36.6169C64.5632 37.4375 63.2253 37.5742 62.1483 36.9594L54.0679 32.3475C51.3859 30.8168 48.1191 30.8179 45.4381 32.3503L1.60664 57.404C0.614566 57.9712 0 59.0421 0 60.2039C0 61.3677 0.616678 62.4401 1.61144 63.0063L10.016 67.7906C12.8193 69.3864 14.5572 72.4087 14.5572 75.6883V85.4768C14.5572 88.7168 16.2538 91.7091 19.0044 93.3201L62.2089 118.624C63.1521 119.176 64.3236 119.116 65.2081 118.471C65.9186 117.952 66.3495 117.122 66.3718 116.231L66.6499 105.147C66.6858 103.718 67.1267 102.33 67.9191 101.152C68.4557 100.354 69.1404 99.6721 69.9346 99.1444L91.6232 84.7305C94.1326 83.0628 95.6464 80.2111 95.6464 77.1519V21.3274C95.6464 18.1472 94.0114 15.2009 91.3408 13.5687L69.5921 0.277034C69.0533 -0.0522321 68.3908 -0.0902922 67.8193 0.175198C67.14 0.490791 66.7023 1.1814 66.6982 1.94405ZM41.747 47.52L41.2792 81.9998C41.2679 82.8257 41.8939 83.5906 42.9134 83.997L61.1813 91.2782C63.3148 92.1285 65.9594 91.0521 65.9823 89.324L66.449 54.2837C66.4603 53.4307 65.7923 52.6452 64.7197 52.2506L46.4532 45.53C44.3228 44.7462 41.77 45.8256 41.747 47.52Z" fill="url(#paint0_radial_1916_15856)" fill-opacity="0.9"/>
+</g>
+<defs>
+<filter id="filter0_i_1916_15856" x="0" y="0" width="95.6465" height="122.2" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="3.2"/>
+<feGaussianBlur stdDeviation="2.5"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.2 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_1916_15856"/>
+</filter>
+<radialGradient id="paint0_radial_1916_15856" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(54 119) rotate(-90) scale(78 78)">
+<stop stop-color="#1F4EF3"/>
+<stop offset="1" stop-color="white"/>
+</radialGradient>
+</defs>
+</svg>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dex Remote Chat</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+            font-size: 24px;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        .status.connected {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .status.disconnected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .chat-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .messages {
+            height: 400px;
+            overflow-y: auto;
+            padding: 16px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+        .message {
+            margin-bottom: 12px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            max-width: 80%;
+        }
+        .message.user {
+            background: #3b82f6;
+            color: white;
+            margin-left: auto;
+        }
+        .message.assistant {
+            background: #f3f4f6;
+            color: #1f2937;
+        }
+        .message.system {
+            background: #fef3c7;
+            color: #92400e;
+            max-width: 100%;
+            font-style: italic;
+        }
+        .input-area {
+            display: flex;
+            padding: 16px;
+            gap: 10px;
+        }
+        #messageInput {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 24px;
+            font-size: 16px;
+            outline: none;
+        }
+        #messageInput:focus {
+            border-color: #3b82f6;
+        }
+        #sendBtn {
+            padding: 12px 24px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 24px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        #sendBtn:hover {
+            background: #2563eb;
+        }
+        #sendBtn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            padding: 8px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+        }
+        .action-btn:hover {
+            background: #f9fafb;
+        }
+        .test-connection {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e5e7eb;
+            border-radius: 8px;
+        }
+        .test-connection h3 {
+            margin-top: 0;
+            font-size: 14px;
+        }
+        .test-connection code {
+            background: #374151;
+            color: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Dex Remote Chat</h1>
+
+    <div id="status" class="status disconnected">
+        Checking connection to Dex extension...
+    </div>
+
+    <div class="actions">
+        <button id="testConnectionBtn" class="action-btn">Test Connection</button>
+        <button id="openSidePanelBtn" class="action-btn">Open Side Panel</button>
+        <button id="getPageContentBtn" class="action-btn">Get Page Content</button>
+        <button id="clearBtn" class="action-btn">Clear Messages</button>
+        <label style="display: flex; align-items: center; gap: 5px; margin-left: 10px;">
+            <input type="checkbox" id="autoPoll"> Auto-poll
+        </label>
+    </div>
+
+    <div class="chat-container">
+        <div id="messages" class="messages">
+            <div class="message system">
+                Welcome! This is a test page to communicate with the Dex extension.
+            </div>
+        </div>
+        <div class="input-area">
+            <input type="text" id="messageInput" placeholder="Type a message to Dex..." disabled>
+            <button id="sendBtn" disabled>Send</button>
+        </div>
+    </div>
+
+    <div class="test-connection">
+        <h3>Debug Info:</h3>
+        <div id="debugInfo">Waiting for connection...</div>
+        <div style="margin-top: 10px;">
+            <button id="captureBtn" class="action-btn">📸 Capture Current Messages</button>
+        </div>
+    </div>
+
+    <script src="remote-chat.js"></script>
+</body>
+</html>

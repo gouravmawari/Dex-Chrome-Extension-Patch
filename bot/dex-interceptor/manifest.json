@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Dex Response Interceptor",
+  "version": "1.0",
+  "description": "Captures Dex LLM responses",
+  "permissions": ["debugger", "tabs", "windows"],
+  "host_permissions": ["http://localhost:3001/*"],
+  "background": {
+    "service_worker": "background.js"
+  }
+}

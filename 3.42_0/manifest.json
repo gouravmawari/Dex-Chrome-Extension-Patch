@@ -1,0 +1,81 @@
+{
+   "action": {
+      "default_icon": {
+         "16": "icon/16.png",
+         "32": "icon/32.png",
+         "48": "icon/48.png"
+      },
+      "default_popup": "popup.html",
+      "default_title": "Dex"
+   },
+   "background": {
+      "service_worker": "background.js"
+   },
+   "commands": {
+      "toggle-launcher": {
+         "description": "Toggle the launcher",
+         "suggested_key": {
+            "default": "Ctrl+E",
+            "mac": "Command+E"
+         }
+      },
+      "toggle-sidepanel": {
+         "description": "Toggle the side panel",
+         "suggested_key": {
+            "default": "Alt+J",
+            "mac": "Command+J"
+         }
+      }
+   },
+   "content_scripts": [ {
+      "all_frames": false,
+      "js": [ "scripts/gdocs.js" ],
+      "matches": [ "*://docs.google.com/document/*" ],
+      "run_at": "document_start",
+      "world": "MAIN"
+   }, {
+      "all_frames": false,
+      "js": [ "scripts/sheets.js" ],
+      "matches": [ "*://docs.google.com/spreadsheets/*" ],
+      "run_at": "document_start",
+      "world": "MAIN"
+   }, {
+      "all_frames": false,
+      "js": [ "scripts/agentVisualIndicator.js" ],
+      "matches": [ "\u003Call_urls>" ],
+      "run_at": "document_idle"
+   }, {
+      "all_frames": false,
+      "js": [ "content-scripts/content.js" ],
+      "matches": [ "\u003Call_urls>" ]
+   } ],
+   "description": "The AI copilot for your browser",
+   "externally_connectable": {
+      "matches": [ "https://app.getdexterity.com/*", "https://app.joindex.com/*", "http://localhost:3000/*", "https://localhost:3000/*" ]
+   },
+   "host_permissions": [ "\u003Call_urls>" ],
+   "icons": {
+      "128": "icon/128.png",
+      "16": "icon/16.png",
+      "32": "icon/32.png",
+      "48": "icon/48.png",
+      "96": "icon/96.png"
+   },
+   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuV7VgdTdtPb190biE32FdXJ1ZjzluNaSXfQL9Sb0YrCKr0nHLdGdr7fvCsvP2HegmqMCz8kp91VCpDnbcDN/jk8EWNwEOLaBkiNDg4doQj2/s8ORNUR3DoSKqAqbvJqFLFx43tCw12ELpMaQ2fDGAPO71PFEbKnh5kLfosqRTcHAWTM038y1YYXQDYQzZgkNWK0IhnnVlX3qbNKSZjUjxK0Ngwbo1tRePUZnkeSozTv0hzuRl/v7ABc7+yWjiioCXRJ1XfHmGONfTuSFsCqW+vRkq+Eo8/Mwm4YUbpxmtf61e3ol/upTBLHGAJafxo6JioZv7YqRggwjVUZ3hyJJEwIDAQAB",
+   "manifest_version": 3,
+   "name": "Dex",
+   "optional_host_permissions": [ "\u003Call_urls>" ],
+   "permissions": [ "storage", "tabs", "webNavigation", "history", "sidePanel", "activeTab", "alarms", "scripting", "tabGroups", "debugger", "notifications", "system.display", "declarativeNetRequestWithHostAccess", "offscreen", "unlimitedStorage", "downloads", "nativeMessaging", "clipboardRead", "clipboardWrite" ],
+   "side_panel": {
+      "default_path": "sidepanel.html"
+   },
+   "update_url": "https://clients2.google.com/service/update2/crx",
+   "version": "3.42",
+   "web_accessible_resources": [ {
+      "matches": [ "\u003Call_urls>" ],
+      "resources": [ "animations/*.riv", "permission.html", "recorder.html", "remote-chat.html", "remote-chat.js", "test-storage.html", "fonts/*.woff2", "scripts/*.js", "scripts/**/*.js", "pdfjs/web/**/*", "pdfjs/build/**/*", "sidepanel.html" ]
+   }, {
+      "matches": [ "\u003Call_urls>" ],
+      "resources": [ "content-scripts/content.css" ]
+   } ]
+}

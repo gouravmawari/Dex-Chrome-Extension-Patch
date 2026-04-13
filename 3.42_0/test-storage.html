@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Storage Bridge Test</title>
+    <style>
+        body { font-family: monospace; padding: 20px; }
+        .log { background: #f0f0f0; padding: 10px; margin: 5px 0; border-radius: 4px; }
+        .success { background: #d4edda; }
+        .error { background: #f8d7da; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Storage Bridge Test</h1>
+    <div id="output"></div>
+    <button id="writeBtn">Write to Storage</button>
+    <button id="readBtn">Read from Storage</button>
+    <button id="clearBtn">Clear Test Data</button>
+
+    <script>
+        const output = document.getElementById('output');
+
+        function log(msg, type = '') {
+            const div = document.createElement('div');
+            div.className = `log ${type}`;
+            div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            output.appendChild(div);
+            console.log(msg);
+        }
+
+        document.getElementById('writeBtn').addEventListener('click', () => {
+            const key = `test_${Date.now()}`;
+            const data = { value: 'hello from test page', timestamp: Date.now() };
+
+            chrome.storage.local.set({ [key]: data }, () => {
+                log(`Wrote to storage: ${key}`, 'success');
+            });
+        });
+
+        document.getElementById('readBtn').addEventListener('click', () => {
+            chrome.storage.local.get(null, (result) => {
+                const keys = Object.keys(result).filter(k => k.startsWith('test_') || k.startsWith('remote_chat_'));
+                if (keys.length > 0) {
+                    log(`Found ${keys.length} keys: ${keys.join(', ')}`, 'success');
+                } else {
+                    log('No test keys found');
+                }
+            });
+        });
+
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            chrome.storage.local.get(null, (result) => {
+                const keys = Object.keys(result).filter(k => k.startsWith('test_') || k.startsWith('remote_chat_'));
+                if (keys.length > 0) {
+                    chrome.storage.local.remove(keys, () => {
+                        log(`Cleared ${keys.length} keys`, 'success');
+                    });
+                } else {
+                    log('No keys to clear');
+                }
+            });
+        });
+
+        // Listen for storage changes
+        chrome.storage.onChanged.addListener((changes, namespace) => {
+            if (namespace === 'local') {
+                for (const [key, change] of Object.entries(changes)) {
+                    if (key.startsWith('test_') || key.startsWith('remote_chat_')) {
+                        log(`Storage changed: ${key} = ${JSON.stringify(change.newValue)}`);
+                    }
+                }
+            }
+        });
+
+        log('Test page loaded');
+    </script>
+</body>
+</html>
